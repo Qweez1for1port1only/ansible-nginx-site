@@ -1,0 +1,41 @@
+---
+- name: Настройка сайта на Nginx
+  hosts: staging
+  become: true
+  vars:
+    app_name: "Студенческий проект"
+    root_dir: /var/www/student
+    nginx_port: 8080
+
+  tasks:
+    - name: Создать каталог сайта
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Создать главную страницу
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        mode: "0644"
+
+    - name: Записать конфигурацию Nginx
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        mode: "0644"
+        validate: "nginx -t -c %s"
+
+    - name: Запустить Nginx, если он ещё не запущен
+      ansible.builtin.shell: |
+        if test -s /run/nginx.pid && kill -0 "$(cat /run/nginx.pid)" 2>/dev/null; then
+          exit 0
+        fi
+        nginx && echo started
+      register: nginx_start
+      changed_when: "'started' in nginx_start.stdout"
+
+    - name: Перечитать конфигурацию Nginx
+      ansible.builtin.command: nginx -s reload
+      changed_when: true

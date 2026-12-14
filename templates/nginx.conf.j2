@@ -1,0 +1,26 @@
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /var/log/nginx/error.log warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    sendfile on;
+    access_log /var/log/nginx/access.log;
+
+    server {
+        listen {{ nginx_port }};
+        server_name _;
+        root "{{ root_dir }}";
+        index index.html;
+        charset utf-8;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}
