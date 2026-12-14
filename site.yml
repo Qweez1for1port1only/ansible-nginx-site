@@ -3,9 +3,9 @@
   hosts: staging
   become: true
   vars:
-    app_name: "Студенческий проект"
+    app_name: "Киноклуб университета"
     root_dir: /var/www/student
-    nginx_port: 8080
+    nginx_port: 9090
 
   tasks:
     - name: Создать каталог сайта
